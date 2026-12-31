@@ -197,9 +197,13 @@ sealed class Collector
             var f=new FileInfo(path);
             if(!f.Exists)return new Saved{Error="本地会话文件缺失"};
             if((f.Attributes&FileAttributes.ReparsePoint)!=0)return new Saved{Error="未找到匹配的本机会话记录"};
+            // Same-size rewrites can share a timestamp on Windows. Do not retain a
+            // result from the timestamp's resolution window for later scans.
+            bool stable=DateTime.UtcNow-f.LastWriteTimeUtc>=TimeSpan.FromSeconds(2);
             string key=path+"|"+f.Length+"|"+f.LastWriteTimeUtc.Ticks;
             Saved a;
-            if(cache.TryGetValue(id,out a) && a.Key==key)return a;
+            if(stable && cache.TryGetValue(id,out a) && a.Key==key)return a;
+            cache.Remove(id);
             string msg;Usage u=null;
             using(var file=new FileStream(path,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete,4096,
                                          packed?FileOptions.SequentialScan:FileOptions.RandomAccess)){
@@ -212,7 +216,8 @@ sealed class Collector
                 }else u=ReadTail(file,out msg);
             }
             a=new Saved{Key=key,Data=u,Error=u==null?msg:"",Compressed=packed};
-            cache[id]=a;return a;
+            if(stable)cache[id]=a;
+            return a;
         }catch(Exception){return new Saved{Error="会话文件暂不可读"};}
     }
     public Snapshot Scan(){
