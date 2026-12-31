@@ -1,0 +1,21 @@
+SessionGauge   |   会话哨兵   |   0.1.0-rc.1   |   Windows x64
+
+解压后双击 SessionGauge.exe。它会读取本机 Codex 已经写下的记录。无需登录、API 密钥或管理员权限，不会暂停任务、修改配置或调用模型。关闭窗口即停止。
+
+1. 先看上方“连接异常”。点数字筛选最近 3 分钟出现 HTTP 失败或流重试的会话。出现“查子任务”时，双击对应行核对具体来源。主任务可能仍在推进。
+2. 点“窗口占用 ≥ 75%”找出值得关注的会话。先核对采样日期，进展正常时无需立刻换窗。
+3. 单击选择会话，再点“交接提示词”。预览后自行复制到原会话，生成交接内容。工具本身不读取提示词来编写摘要。
+4. 每 10 秒刷新可关闭。重试通知默认关闭，只在本次运行中有效。Esc 清空筛选，F5 刷新。
+5. 对外分享前请用 SessionGauge.exe --demo --zh 单独启动演示模式，只截图演示窗口。
+
+统计限制
+• 仅列出本地索引中的未归档主会话，必要时另列未关联的异常。不包含所有 ChatGPT 聊天。
+• 请求体是本地日志记录的部分压缩字节数，无法推断真实网络总量或浪费的流量。没有记录时可能显示 0。
+• 客户端升级可能改变日志口径。看到旧统计或空白时，先检查采样时间和来源状态。
+• 需要 64 位 Windows 10/11、系统 SQLite 和 .NET Framework 4.8。这个候选版本未进行代码签名。
+
+Extract the ZIP and open SessionGauge.exe. Click counters to filter. Double-click for source details, including direct child alerts. Press Esc to reset or F5 to refresh. Handoff copies a static prompt only after you confirm. Paste it into the original chat yourself. No model calls, sign-in or administrator access are needed.
+
+Run SessionGauge.exe --demo --en for a synthetic preview. Only share screenshots of the demo window. Windows notifications are opt-in. Context values are estimates. Logged compressed request sizes cannot establish actual or wasted network traffic. This candidate is unsigned.
+
+Independent project. No affiliation with OpenAI. Keep the included license notices with redistributions.
